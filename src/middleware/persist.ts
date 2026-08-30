@@ -228,8 +228,9 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
 
   const savedSetState = api.setState
 
-  api.setState = (state, replace) => {
-    savedSetState(state, replace as any)
+  // extra args (e.g. the devtools action name) must reach the wrapped setState
+  api.setState = (state, replace, ...args) => {
+    savedSetState(state, replace as any, ...args)
     return setItem()
   }
 

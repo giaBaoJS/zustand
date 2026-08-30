@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import { devtools, redux } from 'zustand/middleware'
+import { devtools, persist, redux } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
 import type { StoreApi } from 'zustand/vanilla'
 
@@ -800,6 +800,33 @@ describe('with redux middleware', () => {
     )
 
     console.warn = originalConsoleWarn
+  })
+})
+
+describe('with persist middleware', () => {
+  it('sends the action name passed to setState', async () => {
+    const options = { name: 'testPersistOptionsName', enabled: true }
+    const api = createStore(
+      devtools(
+        persist(() => ({ count: 0 }), {
+          name: 'testPersistName',
+          storage: {
+            getItem: () => null,
+            setItem: () => {},
+            removeItem: () => {},
+          },
+        }),
+        options,
+      ),
+    )
+
+    api.setState({ count: 10 }, false, 'testSetStateName')
+
+    const [connection] = getNamedConnectionApis(options.name)
+    expect(connection.send).toHaveBeenLastCalledWith(
+      { type: 'testSetStateName' },
+      { count: 10 },
+    )
   })
 })
 
